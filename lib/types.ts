@@ -1,0 +1,23 @@
+export type PromptFormState = {
+  productName: string;
+  appCategory: string;
+  targetUsers: string;
+  problemStatement: string;
+  coreFeatures: string;
+  frontendStack: string;
+  designDirection: string;
+  userFlows: string;
+  accessibilityNeeds: string;
+  backendType: string;
+  architecturePattern: string;
+  apiStyle: string;
+  authModel: string;
+  securityRequirements: string;
+  database: string;
+  orm: string;
+  deployment: string;
+  integrations: string;
+  constraints: string;
+  optionalModules: string[];
+  deliveryArtifacts: string[];
+};
