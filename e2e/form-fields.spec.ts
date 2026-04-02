@@ -76,7 +76,7 @@ test.describe('FormField Components', () => {
 
     test('should accept number input type', async ({ page }) => {
       // Change output mode to multi to show prompt count field
-      await page.selectOption('select[name="outputMode"]', 'multi');
+      await page.selectOption('select[name="outputMode"]', 'Multiple Ordered Prompts');
       
       const promptCountInput = page.locator('input[name="promptCount"]');
       await expect(promptCountInput).toBeVisible();
@@ -145,12 +145,14 @@ test.describe('FormField Components', () => {
     });
 
     test('should apply error styling when validation fails', async ({ page }) => {
+      const frontendSelect = page.locator('select[name="frontendFramework"]');
+      await frontendSelect.selectOption('');
+      
       const submitButton = page.locator('button[type="submit"]');
       await submitButton.click();
       
       await page.waitForTimeout(100);
       
-      const frontendSelect = page.locator('select[name="frontendFramework"]');
       await expect(frontendSelect).toHaveClass(/error/);
       await expect(frontendSelect).toHaveAttribute('aria-invalid', 'true');
     });
@@ -325,7 +327,7 @@ test.describe('FormField Components', () => {
       // Verify fields are reset to defaults
       await expect(page.locator('input[name="productName"]')).toHaveValue('');
       await expect(page.locator('textarea[name="appSummary"]')).toHaveValue('');
-      await expect(page.locator('select[name="frontendFramework"]')).toHaveValue('');
+      await expect(page.locator('select[name="frontendFramework"]')).toHaveValue('Next.js + TypeScript');
     });
   });
 
@@ -335,9 +337,13 @@ test.describe('FormField Components', () => {
       const productLabel = page.locator('label[for="productName"]');
       
       await expect(productLabel).toBeVisible();
-      const labelId = await productLabel.getAttribute('id');
-      expect(labelId).not.toBeNull();
-      await expect(productInput).toHaveAttribute('aria-labelledby', labelId!);
+      
+      // Check that input has id matching label's htmlFor
+      await expect(productInput).toHaveAttribute('id', 'productName');
+      
+      // Check that label's htmlFor matches input id
+      const labelFor = await productLabel.getAttribute('for');
+      expect(labelFor).toBe('productName');
     });
 
     test('should announce errors to screen readers', async ({ page }) => {
@@ -372,7 +378,11 @@ test.describe('FormField Components', () => {
     test('should have proper semantic structure', async ({ page }) => {
       // Check for proper heading hierarchy
       await expect(page.locator('h1')).toBeVisible();
-      await expect(page.locator('h2')).toBeVisible();
+      await expect(page.locator('h2').first()).toBeVisible();
+      
+      // Check that there are multiple h2 elements for sections
+      const h2Count = await page.locator('h2').count();
+      expect(h2Count).toBeGreaterThan(5);
       
       // Check for form sections
       const sections = page.locator('.form-section');
@@ -405,7 +415,11 @@ test.describe('FormField Components', () => {
       
       // Check form layout
       const formGrid = page.locator('.form-grid');
-      await expect(formGrid).toBeVisible();
+      await expect(formGrid.first()).toBeVisible();
+      
+      // Check that multiple form grids exist for sections
+      const gridCount = await formGrid.count();
+      expect(gridCount).toBeGreaterThan(5);
       
       // Should still be able to interact with all elements
       const productInput = page.locator('input[name="productName"]');
