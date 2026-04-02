@@ -1,60 +1,113 @@
 import OpenAI from "openai";
 import { NextResponse } from "next/server";
-import { buildPrompt } from "@/lib/prompt-builder";
-import type { PromptFormState } from "@/lib/types";
+import { generateDeterministicPrompt } from "@/lib/deterministic-composer";
+import type { FormValues } from "@/lib/schemas";
 
 type GenerateRequest = {
-  form: PromptFormState;
+  form: FormValues;
 };
 
 export async function POST(request: Request) {
   try {
     const { form } = (await request.json()) as GenerateRequest;
-    const basePrompt = buildPrompt(form);
+    
+    // Always generate deterministic prompt first
+    const deterministicResult = generateDeterministicPrompt(form);
+    
     const apiKey = process.env.OPENAI_API_KEY;
     const model = process.env.OPENAI_MODEL;
 
     if (!apiKey || !model) {
       return NextResponse.json({
-        prompt: basePrompt,
-        mode: "template"
+        ...deterministicResult,
+        generatorType: "Built-in"
       });
     }
 
-    const client = new OpenAI({ apiKey });
-    const completion = await client.responses.create({
-      model,
-      input: [
-        {
-          role: "system",
-          content: [
+    try {
+      const client = new OpenAI({ apiKey });
+      
+      // For single prompt mode, enhance with AI
+      if (deterministicResult.type === "single") {
+        const completion = await client.chat.completions.create({
+          model,
+          messages: [
             {
-              type: "input_text",
-              text: "You refine software-product prompts. Preserve structure, increase clarity, and keep the output implementation-ready."
-            }
-          ]
-        },
-        {
-          role: "user",
-          content: [
-            {
-              type: "input_text",
-              text: basePrompt
-            }
-          ]
-        }
-      ]
-    });
+              role: "system",
+              content: `You are an expert software architect and prompt engineer. 
+              
+Your task is to refine and enhance the given implementation prompt to make it more comprehensive and actionable.
 
-    return NextResponse.json({
-      prompt: completion.output_text || basePrompt,
-      mode: "ai"
-    });
+Guidelines:
+- Preserve all existing structure and requirements
+- Enhance clarity and specificity
+- Add implementation details where helpful
+- Maintain the creativity weight tone: ${form.creativityWeight <= 0.3 ? "conservative and practical" : form.creativityWeight <= 0.6 ? "balanced and innovative" : "exploratory and inventive"}
+- Keep the output implementation-ready
+- Do not add requirements that contradict existing ones
+- Focus on making the prompt more actionable for AI coding assistants`
+            },
+            {
+              role: "user", 
+              content: deterministicResult.prompts as string
+            }
+          ],
+          temperature: Math.min(form.creativityWeight, 1.0),
+          max_tokens: 4000
+        });
+
+        return NextResponse.json({
+          type: "single",
+          prompts: completion.choices[0]?.message?.content || deterministicResult.prompts,
+          generatorType: "AI",
+          metadata: deterministicResult.metadata
+        });
+      }
+
+      // For multi-prompt mode, enhance each prompt
+      const enhancedPrompts = await Promise.all(
+        (deterministicResult.prompts as string[]).map(async (prompt) => {
+          const completion = await client.chat.completions.create({
+            model,
+            messages: [
+              {
+                role: "system",
+                content: `Enhance this implementation prompt while preserving its structure and dependencies. 
+Creativity weight: ${form.creativityWeight}. Make it more actionable and detailed.`
+              },
+              {
+                role: "user",
+                content: prompt
+              }
+            ],
+            temperature: Math.min(form.creativityWeight, 1.0),
+            max_tokens: 3000
+          });
+          
+          return completion.choices[0]?.message?.content || prompt;
+        })
+      );
+
+      return NextResponse.json({
+        type: "multi",
+        prompts: enhancedPrompts,
+        generatorType: "AI",
+        metadata: deterministicResult.metadata
+      });
+
+    } catch (aiError) {
+      console.error("AI generation failed, falling back to deterministic:", aiError);
+      return NextResponse.json(deterministicResult);
+    }
+
   } catch (error) {
     console.error("Prompt generation failed", error);
     return NextResponse.json(
       {
-        error: "Unable to generate prompt."
+        error: "Unable to generate prompt.",
+        type: "single",
+        prompts: "Error occurred during prompt generation. Please try again.",
+        generatorType: "Built-in"
       },
       { status: 500 }
     );
