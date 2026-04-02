@@ -8,3 +8,8 @@ npm-debug.log*
 pnpm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Test reports and artifacts
+test-reports/
+playwright-report/
+test-results/
