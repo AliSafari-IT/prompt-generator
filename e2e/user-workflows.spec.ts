@@ -188,28 +188,28 @@ test.describe('User Workflows', () => {
       await page.fill('input[name="authenticationStrategy"]', 'Email');
       await page.fill('input[name="authorizationStrategy"]', 'Roles');
       
-      await page.selectOption('select[name="architecturePattern"]', 'monolith');
-      await page.selectOption('select[name="multiTenancyRequirement"]', 'none');
+      await page.selectOption('select[name="architecturePattern"]', 'Monolith');
+      await page.selectOption('select[name="multiTenancyRequirement"]', 'None — single-tenant');
       await page.fill('input[name="loggingObservability"]', 'Logs');
       await page.selectOption('select[name="databaseEngine"]', 'PostgreSQL');
       await page.fill('input[name="ormPreference"]', 'Prisma');
       await page.fill('input[name="migrationStrategy"]', 'Migrations');
       
-      await page.selectOption('select[name="dockerRequirement"]', 'basic');
+      await page.selectOption('select[name="dockerRequirement"]', 'Basic — Dockerfile for prod');
       await page.fill('input[name="cicdExpectation"]', 'GitHub');
       await page.fill('input[name="hostingTarget"]', 'Vercel');
       await page.fill('input[name="environmentStrategy"]', 'Dev/staging/prod');
       await page.fill('input[name="secretsConfigStrategy"]', 'Env files');
       
-      await page.selectOption('select[name="unitTests"]', 'basic');
-      await page.selectOption('select[name="integrationTests"]', 'basic');
-      await page.selectOption('select[name="e2eTests"]', 'basic');
-      await page.selectOption('select[name="lintTypecheckFormat"]', 'basic');
+      await page.selectOption('select[name="unitTests"]', 'Basic — critical paths only');
+      await page.selectOption('select[name="integrationTests"]', 'Basic — key API flows');
+      await page.selectOption('select[name="e2eTests"]', 'Basic — happy paths');
+      await page.selectOption('select[name="lintTypecheckFormat"]', 'Basic — ESLint + TypeScript');
       await page.fill('textarea[name="performanceSecurityExpectations"]', 'Standard');
       
-      await page.selectOption('select[name="outputMode"]', 'single');
-      await page.selectOption('select[name="outputVerbosity"]', 'standard');
-      await page.selectOption('select[name="strictnessLevel"]', 'standard');
+      await page.selectOption('select[name="outputMode"]', 'Single Comprehensive Prompt');
+      await page.selectOption('select[name="outputVerbosity"]', 'Standard');
+      await page.selectOption('select[name="strictnessLevel"]', 'Standard — balance requirements with practicality');
       
       // Mock API failure
       await page.route('/api/generate', route => {
@@ -256,28 +256,28 @@ test.describe('User Workflows', () => {
       await page.fill('input[name="authenticationStrategy"]', 'Email');
       await page.fill('input[name="authorizationStrategy"]', 'Basic');
       
-      await page.selectOption('select[name="architecturePattern"]', 'monolith');
-      await page.selectOption('select[name="multiTenancyRequirement"]', 'none');
+      await page.selectOption('select[name="architecturePattern"]', 'Monolith');
+      await page.selectOption('select[name="multiTenancyRequirement"]', 'None — single-tenant');
       await page.fill('input[name="loggingObservability"]', 'Basic');
       await page.selectOption('select[name="databaseEngine"]', 'PostgreSQL');
       await page.fill('input[name="ormPreference"]', 'None');
       await page.fill('input[name="migrationStrategy"]', 'Manual');
       
-      await page.selectOption('select[name="dockerRequirement"]', 'none');
+      await page.selectOption('select[name="dockerRequirement"]', 'None — no Docker');
       await page.fill('input[name="cicdExpectation"]', 'None');
       await page.fill('input[name="hostingTarget"]', 'Local');
       await page.fill('input[name="environmentStrategy"]', 'Single');
       await page.fill('input[name="secretsConfigStrategy"]', '.env');
       
-      await page.selectOption('select[name="unitTests"]', 'none');
-      await page.selectOption('select[name="integrationTests"]', 'none');
-      await page.selectOption('select[name="e2eTests"]', 'none');
-      await page.selectOption('select[name="lintTypecheckFormat"]', 'none');
+      await page.selectOption('select[name="unitTests"]', 'None');
+      await page.selectOption('select[name="integrationTests"]', 'None');
+      await page.selectOption('select[name="e2eTests"]', 'None');
+      await page.selectOption('select[name="lintTypecheckFormat"]', 'None');
       await page.fill('textarea[name="performanceSecurityExpectations"]', 'Basic');
       
-      await page.selectOption('select[name="outputMode"]', 'single');
-      await page.selectOption('select[name="outputVerbosity"]', 'concise');
-      await page.selectOption('select[name="strictnessLevel"]', 'flexible');
+      await page.selectOption('select[name="outputMode"]', 'Single Comprehensive Prompt');
+      await page.selectOption('select[name="outputVerbosity"]', 'Concise');
+      await page.selectOption('select[name="strictnessLevel"]', 'Flexible — adapt requirements as needed');
       
       // Submit form
       const submitButton = page.locator('button[type="submit"]');
