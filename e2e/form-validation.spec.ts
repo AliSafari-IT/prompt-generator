@@ -43,7 +43,7 @@ test.describe('Form Validation', () => {
 
     test('should validate select fields', async ({ page }) => {
       const frontendSelect = page.locator('select[name="frontendFramework"]');
-      await frontendSelect.selectOption('');
+      await frontendSelect.selectOption({ label: 'Select...' });
       
       const submitButton = page.locator('button[type="submit"]');
       await submitButton.click();
@@ -115,9 +115,12 @@ test.describe('Form Validation', () => {
     });
 
     test('should validate number input ranges', async ({ page }) => {
-      await page.selectOption('select[name="frontendFramework"]', 'React + Vite + TypeScript');
+      // Switch to multi output mode to show prompt count field
+      await page.selectOption('select[name="outputMode"]', 'multi');
+      await page.waitForTimeout(500); // Wait for conditional field to render
       
       const promptCountInput = page.locator('input[name="promptCount"]');
+      await expect(promptCountInput).toBeVisible();
       
       // Test negative number
       await promptCountInput.fill('-1');
@@ -137,15 +140,27 @@ test.describe('Form Validation', () => {
     test('should validate slider range constraints', async ({ page }) => {
       const sliderInput = page.locator('input[name="creativityWeight"]');
       
-      // Test values outside range
-      await sliderInput.fill('2'); // Above max
+      // Test values outside range using evaluate since fill() doesn't work with range inputs
+      await sliderInput.evaluate((el: HTMLInputElement, value) => {
+        el.value = value;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      }, '2'); // Above max
       await expect(sliderInput).toHaveValue('1'); // Should clamp to max
       
-      await sliderInput.fill('0'); // Below min
+      await sliderInput.evaluate((el: HTMLInputElement, value) => {
+        el.value = value;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      }, '0'); // Below min
       await expect(sliderInput).toHaveValue('0.05'); // Should clamp to min
       
       // Test valid range
-      await sliderInput.fill('0.5');
+      await sliderInput.evaluate((el: HTMLInputElement, value) => {
+        el.value = value;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      }, '0.5');
       await expect(sliderInput).toHaveValue('0.5');
     });
   });
@@ -157,7 +172,7 @@ test.describe('Form Validation', () => {
         localStorage.setItem('prompt-generator-draft', JSON.stringify({
           productName: 'Draft App',
           appSummary: 'Draft summary',
-          frontendFramework: 'React'
+          frontendFramework: 'React + Vite + TypeScript'
         }));
       });
       
@@ -166,7 +181,7 @@ test.describe('Form Validation', () => {
       // Verify draft is restored
       await expect(page.locator('input[name="productName"]')).toHaveValue('Draft App');
       await expect(page.locator('textarea[name="appSummary"]')).toHaveValue('Draft summary');
-      await expect(page.locator('select[name="frontendFramework"]')).toHaveValue('React');
+      await expect(page.locator('select[name="frontendFramework"]')).toHaveValue('React + Vite + TypeScript');
     });
 
     test('should save form data to localStorage on change', async ({ page }) => {

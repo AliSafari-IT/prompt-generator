@@ -35,13 +35,18 @@ test.describe('Application Setup', () => {
   test('should handle basic form interaction', async ({ page }) => {
     await page.goto('/');
     
-    // Fill a simple field
+    // Fill required fields to allow submission
     await page.fill('input[name="productName"]', 'Test Application');
+    await page.fill('textarea[name="appSummary"]', 'A test application for demonstration');
+    await page.fill('textarea[name="problemStatement"]', 'Test problem statement');
+    await page.fill('textarea[name="targetUsers"]', 'Test users');
+    await page.fill('textarea[name="businessGoals"]', 'Test business goals');
+    await page.fill('textarea[name="successCriteria"]', 'Test success criteria');
     
-    // Verify value was set
+    // Verify values were set
     await expect(page.locator('input[name="productName"]')).toHaveValue('Test Application');
     
-    // Try to submit (should show validation errors for other required fields)
+    // Submit form (should show loading state)
     await page.click('button[type="submit"]');
     
     // Should show loading state briefly

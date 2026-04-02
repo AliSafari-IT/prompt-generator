@@ -16,7 +16,7 @@ test.describe('User Workflows', () => {
       await page.fill('textarea[name="successCriteria"]', '100+ active stores, 95% uptime, positive user feedback');
 
       // Fill Frontend Requirements section
-      await page.selectOption('select[name="frontendFramework"]', 'Next.js');
+      await page.selectOption('select[name="frontendFramework"]', 'Next.js + TypeScript');
       await page.fill('input[name="stylingPreference"]', 'TailwindCSS with custom components');
       await page.fill('input[name="componentLibrary"]', 'shadcn/ui');
       await page.fill('textarea[name="responsiveExpectations"]', 'Mobile-first design, tablet support, desktop optimization');
@@ -25,8 +25,8 @@ test.describe('User Workflows', () => {
       await page.fill('input[name="uxStyle"]', 'Clean, modern, professional with focus on usability');
 
       // Fill Backend Requirements section
-      await page.selectOption('select[name="backendStack"]', 'Node.js with Express');
-      await page.selectOption('select[name="apiStyle"]', 'REST with GraphQL support');
+      await page.selectOption('select[name="backendStack"]', 'Node.js + Express');
+      await page.selectOption('select[name="apiStyle"]', 'REST');
       await page.fill('input[name="authenticationStrategy"]', 'Email/password with JWT tokens');
       await page.fill('input[name="authorizationStrategy"]', 'Role-based access control (RBAC)');
       await page.fill('input[name="backgroundJobs"]', 'Bull queue for email notifications and order processing');
@@ -34,42 +34,42 @@ test.describe('User Workflows', () => {
       await page.fill('input[name="notificationNeeds"]', 'Email notifications, in-app alerts, SMS for critical updates');
 
       // Fill Architecture & Database section
-      await page.selectOption('select[name="architecturePattern"]', 'modular-monolith');
-      await page.selectOption('select[name="multiTenancyRequirement"]', 'basic');
+      await page.selectOption('select[name="architecturePattern"]', 'Modular Monolith');
+      await page.selectOption('select[name="multiTenancyRequirement"]', 'None — single-tenant');
       await page.fill('input[name="bffPreference"]', 'Backend-for-frontend pattern with API gateway');
       await page.fill('input[name="workerServiceSeparation"]', 'Separate worker process for background jobs');
       await page.fill('input[name="sharedContracts"]', 'OpenAPI specification, shared TypeScript types');
       await page.fill('input[name="loggingObservability"]', 'Winston logging, OpenTelemetry, Sentry for errors');
-      await page.selectOption('select[name="databaseEngine"]', 'PostgreSQL with Redis for caching');
+      await page.selectOption('select[name="databaseEngine"]', 'PostgreSQL');
       await page.fill('input[name="ormPreference"]', 'Prisma with migrations');
       await page.fill('input[name="migrationStrategy"]', 'Prisma migrate with version control');
       await page.fill('input[name="seedDataRequirement"]', 'Sample products, categories, and demo stores');
       await page.fill('textarea[name="domainModelNotes"]', 'Users, Products, Orders, Payments, Inventory, Categories');
 
       // Fill Deployment & DevOps section
-      await page.selectOption('select[name="dockerRequirement"]', 'advanced');
+      await page.selectOption('select[name="dockerRequirement"]', 'Advanced — Docker Compose + multi-stage');
       await page.fill('input[name="cicdExpectation"]', 'GitHub Actions with automated testing and deployment');
       await page.fill('input[name="hostingTarget"]', 'AWS ECS with RDS and S3');
       await page.fill('input[name="environmentStrategy"]', 'Development, staging, and production environments');
       await page.fill('input[name="secretsConfigStrategy"]', 'AWS Secrets Manager with environment variables');
 
       // Fill Testing & Quality section
-      await page.selectOption('select[name="unitTests"]', 'comprehensive');
-      await page.selectOption('select[name="integrationTests"]', 'comprehensive');
-      await page.selectOption('select[name="e2eTests"]', 'basic');
-      await page.selectOption('select[name="lintTypecheckFormat"]', 'strict');
+      await page.selectOption('select[name="unitTests"]', 'Comprehensive — full coverage');
+      await page.selectOption('select[name="integrationTests"]', 'Comprehensive — all endpoints');
+      await page.selectOption('select[name="e2eTests"]', 'Basic — happy paths');
+      await page.selectOption('select[name="lintTypecheckFormat"]', 'Strict — ESLint strict + Prettier + pre-commit');
       await page.fill('textarea[name="performanceSecurityExpectations"]', 'Page load < 2s, API response < 500ms, security headers, input validation');
 
       // Fill Output Configuration section
-      await page.selectOption('select[name="outputMode"]', 'multi');
+      await page.selectOption('select[name="outputMode"]', 'Multiple Ordered Prompts');
       await page.fill('input[name="promptCount"]', '5');
       
       // Adjust creativity slider
       const sliderInput = page.locator('input[name="creativityWeight"]');
       await sliderInput.fill('0.3');
       
-      await page.selectOption('select[name="outputVerbosity"]', 'detailed');
-      await page.selectOption('select[name="strictnessLevel"]', 'standard');
+      await page.selectOption('select[name="outputVerbosity"]', 'Detailed');
+      await page.selectOption('select[name="strictnessLevel"]', 'Standard — balance requirements with practicality');
 
       // Fill Constraints section
       await page.fill('textarea[name="thingsToAvoid"]', 'Avoid jQuery, avoid legacy browser support, avoid complex animations');
@@ -295,9 +295,13 @@ test.describe('User Workflows', () => {
 
   test.describe('Data Persistence Workflow', () => {
     test('should preserve form data across browser refresh', async ({ page }) => {
-      // Fill some form data
+      // Fill all required form data to allow submission
       await page.fill('input[name="productName"]', 'Persistent App');
       await page.fill('textarea[name="appSummary"]', 'This should persist');
+      await page.fill('textarea[name="problemStatement"]', 'Test problem statement');
+      await page.fill('textarea[name="targetUsers"]', 'Test users');
+      await page.fill('textarea[name="businessGoals"]', 'Test business goals');
+      await page.fill('textarea[name="successCriteria"]', 'Test success criteria');
       await page.selectOption('select[name="frontendFramework"]', 'React + Vite + TypeScript');
       
       // Refresh the page
