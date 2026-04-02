@@ -63,6 +63,7 @@ test.describe('Form Validation', () => {
     test('should validate number fields', async ({ page }) => {
       // Switch to multi output mode to show prompt count field
       await page.selectOption('select[name="outputMode"]', 'multi');
+      await page.waitForTimeout(500); // Wait for conditional field to render
       
       // Verify the prompt count field exists
       const promptCountInput = page.locator('input[name="promptCount"]');
